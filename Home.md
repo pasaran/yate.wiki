@@ -1,1 +1,5 @@
-Welcome to the yate wiki!
+YATE
+====
+
+  * [[Syntax]]
+

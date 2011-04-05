@@ -1,0 +1,9 @@
+Syntax
+======
+
+    match / {
+        <h1>
+            "Hello, { username }"
+        </h1>
+    }
+
