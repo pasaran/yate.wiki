@@ -1,5 +1,5 @@
 YATE
 ====
 
-  * [[Syntax]]
+  * [[syntax]]
 
