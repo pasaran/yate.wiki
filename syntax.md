@@ -256,13 +256,23 @@
 
 Описание будет позже.
 
-Примеры:
+Примеры определения ключей:
 
-    key item( .items.item, .id ) { . }
+    key data( .data, .id ) { . }
 
-    key item-title( .items.item, .id ) {
-        <h1>{ .title }</h1>
+    key item( .items.item, .id ) {
+        <li>{ .title }</li>
     }
+
+Использование ключей:
+
+    apply data("12345")
+
+    <ul>
+        for .items.item {
+            item(.id)
+        }
+    </ul>
 
 
 ### Область видимости
@@ -281,6 +291,55 @@
 Выражения
 ---------
 
+### "Текстовые" выражения
+
+Аналоги `xsl:text` и `xsl:value-of`:
+
+    "Hello" // простой текст.
+
+    "Hello, { .username }" // текст с внутренним подвыражением.
+
+    <h1>
+        .title // текстовое значение jpath'а.
+    </h1>
+
+    42 + 24 // значение арифметического выражения.
+
+    foo() // (текстовый) результат вызова функции.
+
+
+### Интерполяция выражений
+
+Внутри всех строковых литералов и текстовых нод фрагменты `{ ... }` заменяются на значение выражения,
+находящегося внутри `{ ... }`:
+
+    <h1>Hello, { .username }</h1>
+
+    "Hello, { .username }"
+
+    <h1 class="b-hello-{ .type }">
+
+Чтобы вывести символы `{` и `}` их нужно удвоить:
+
+    <h1>Hello, {{ .username }}</h1> // <h1>Hello, { .username }</h1>
+
+
+### jpath-выражение
+
+[[jpath]] всегда вычисляется относительно чего-либо.
+Сам по себе синтаксис `jpath` не предполагает абсолютных путей (например, как `/items/item` в `xslt`).
+Но можно вычислять `jpath` от любого выражения с типом `nodeset` (переменной, результата вызова функции и т.д.):
+
+    /.items.item
+
+    items = .items
+    items.item // !!! Не тоже самое, что .items.item
+
+    items().item[42]
+
+    ( .foo | .bar ).id
+
+
 ### XML-фрагменты
 
 Строка, начинающаяся с символа `<` (пробелы в начале не учитываются, конечно), представляет собой xml-фрагмент.
@@ -290,7 +349,7 @@
 
     <h1>Hello, { .username }</h1>
 
-    var xml = (
+    xml = (
         <h1 class="b-hello" id="{ .id }">
             "Hello, { .username }"
         </h1>
@@ -374,11 +433,11 @@
 
 Атрибуты можно положить в переменную:
 
-    attrs = (
-        @class = "b-hello"
-        @data = "42"
-    )
     <ul>
+        attrs = (
+            @class = "b-hello"
+            @data = "42"
+        )
         for .items.item {
             <li>
                 attrs // Аналог xsl:copy-of в xslt.
@@ -388,26 +447,6 @@
         }
     </ul>
 
-
-### Интерполяция выражений
-
-Внутри всех строковых литералов и текстовых нод фрагменты `{ ... }` заменяются на значение выражения,
-находящегося внутри `{ ... }`:
-
-    <h1>Hello, { .username }</h1>
-
-    "Hello, { .username }"
-
-    <h1 class="b-hello-{ .type }">
-
-Чтобы вывести символы `{` и `}` их нужно удвоить:
-
-    <h1>Hello, {{ .username }}</h1> // <h1>Hello, { .username }</h1>
-
-
-
-Блочные выражения
------------------
 
 ### if
 
@@ -422,18 +461,17 @@
 
 Пример:
 
-    if ($count > 0) {
-        <div class="b-count">{ $count }</div>
+    if .count > 0 {
+        <div class="b-count">{ .count }</div>
     }
 
-    if ($username) {
-        "Hello, { $username }"
+    if .username {
+        "Hello, { .username }"
     } else {
         "Hello"
     }
 
-    if (42) "Hello"
-
+Замечание. Скобки вокруг условия не обязательны (можно их использовать для улучшения читаемости).
 
 
 ### for
@@ -449,16 +487,17 @@
 Например:
 
     <ul>
-        for items/item {
-            <li>{ title }</li>
+        for .items.item {
+            <li>{ .title }</li>
         }
     </ul>
 
     @class = (
         "b-item"
-        for attr " b-item-{ . }"
+        for .mods {
+            " b-item-{ . }"
+        }
     )
-
 
 
 ### apply
@@ -468,68 +507,54 @@
 Синтаксис:
 
     apply expr
-    apply expr : mode
+    apply expr #mode
 
 `expr` должно быть инлайновым выражением и [[types | иметь тип `nodeset`]].
 
 Например:
 
-    apply items/item
+    apply .items.item
 
-    apply /page/message/message[ new ] : message-title
+    apply .*
 
-    apply $items/item
+    apply /.page.messages.message[ .new ] #message-title
 
-    apply folders()/folder[1]
+    apply items.item
 
-Аналога для `<xsl:apply-templates/>` без параметров нет.
-Как вариант просто:
+    apply folders().folder[1]
 
-    apply *
+Аналога для `<xsl:apply-templates/>` без параметров нет. Аналог:
 
+    apply .*
 
 
 ### Составное выражение
 
-    $html = (
-        <h1>Hello, { username }</h1>
+    html = (
+        <h1>Hello, { .username }</h1>
         <ul>
-            @class = apply . : class
-            apply items/item
+            @class = apply . #class
+            apply .items.item
         </ul>
     )
 
+    <div>
+        html
+    </div>
 
 
 ### Блочные выражения в качестве выражения
 
-Например:
+`if`, `for` и `apply` являются выражениями и, в частности, могут быть сохранены в переменную. Например:
 
-    $items = for items/item {
-        <li>{ title }</li>
+    items = for .items.item {
+        <li>{ .title }</li>
     }
 
-    $title = if (/page/title) {
-        <h1>{ /page/title }</h1>
-    } // А если условие не выполняется, то значением $title будет пустая строка.
+    title = if /.page.title {
+        <h1>{ /.page.title }</h1>
+    } // А если условие не выполняется, то значением title будет пустая строка.
 
-    $result = apply page/folders : block
-
-
-
-Скалярное выражение
--------------------
-
-Аналог `xsl:value-of` и `xsl:text`:
-
-    "Hello, { username }"
-
-    42
-
-    $a + $b
-
-    /page/title
-
-    "Hello, ", username // Список выражений (аналог concat в xslt)
+    result = apply .page.folders #block
 
 
