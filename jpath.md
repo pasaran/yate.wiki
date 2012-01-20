@@ -53,7 +53,7 @@ javascript-дерево
         <id>1</id>
         <title>first</title>
         <disabled/>
-    </item>
+    </data>
 
 Т.е., грубо говоря, "полноценный" xml-документ получается из вот такой (бессмысленной в javascript'е) конструкции:
 
