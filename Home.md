@@ -2,4 +2,5 @@ YATE
 ====
 
   * [[syntax]]
+    * [[jpath]]
 
