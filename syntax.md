@@ -97,9 +97,9 @@
 Синтаксис:
 
     match / body
-    match / #mode body
+    match / mode body
     match jpath body
-    match jpath #mode body
+    match jpath mode body
 
 Примеры:
 
@@ -113,13 +113,13 @@
 
 Как и в `xslt` существуют моды (атрибут `mode` в `xslt`):
 
-    match / #content {
+    match / content {
         <div class="content">
             apply .items.item #content
         </div>
     }
 
-    match .item #content {
+    match .item content {
         <div class="item">{ .title }</div>
     }
 
@@ -517,7 +517,7 @@
 
     apply .*
 
-    apply /.page.messages.message[ .new ] #message-title
+    apply /.page.messages.message[ .new ] message-title
 
     apply items.item
 
@@ -533,7 +533,7 @@
     html = (
         <h1>Hello, { .username }</h1>
         <ul>
-            @class = apply . #class
+            @class = apply . class
             apply .items.item
         </ul>
     )
@@ -555,6 +555,4 @@
         <h1>{ /.page.title }</h1>
     } // А если условие не выполняется, то значением title будет пустая строка.
 
-    result = apply .page.folders #block
-
-
+    result = apply .page.folders block
