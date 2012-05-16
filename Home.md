@@ -1,6 +1,6 @@
 YATE
 ====
-
+  * [[faq]]
   * [[syntax]]
     * [[jpath]]
 
