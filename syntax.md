@@ -432,6 +432,17 @@ Hello World
         }
     </ul>
 
+Атрибуты можно добавлять к узлу, в рамках которого вызван текущий шаблон:
+
+    match / {
+        <div>
+            apply . extend
+        </div>
+    }
+
+    match / extend {
+        @class = "works"
+    }
 
 ### if
 
