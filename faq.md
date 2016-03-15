@@ -15,6 +15,13 @@
 
 #### Функции
 * для конкатинации строк лучше использовать синтаксис с подстановкой: `"block__{element-name}"`. Использовать `+` -- нельзя, он арифметический;
+* для конкатенации длинных строк можно использовать скобочную запись:
+```html
+longTextConcat = (
+    "oneLongTextPart"
+    "twoLongTextPart"
+)
+```
 * вместо `func foo(scalar name) { html(name) }` надо писать `func foo(xml name) { name }` 
 
 [Подробнее про встроенные функции](https://github.com/pasaran/yate/blob/master/docs/built-in-functions.md)
